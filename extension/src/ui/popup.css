@@ -1,0 +1,22 @@
+body { width: 360px; max-height: 600px; }
+header { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+button.plain { border: 0; background: none; color: var(--link); font-weight: 400; padding: 2px 4px; }
+main { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 12px; }
+#download { width: 100%; padding: 8px 12px; }
+#current { display: flex; flex-direction: column; gap: 8px; }
+#current:empty { display: none; }
+.card { background: var(--surface); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.card .actions { display: flex; gap: 8px; }
+.card button { background: var(--bg); }
+.title { font-weight: 600; overflow-wrap: anywhere; }
+.state { font-size: 12px; }
+.state[data-state="done"] { color: var(--ok); }
+.state[data-state="failed"] { color: var(--bad); }
+.state[data-state="needs_you"] { color: var(--warn); font-weight: 600; }
+h2 { margin-bottom: 2px; }
+ul { list-style: none; margin: 0; padding: 0; }
+#recent-list > li { padding: 8px 0; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
+#recent-list > li:last-child { border-bottom: 0; padding-bottom: 0; }
+.leftovers { margin-top: 4px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.leftovers ul { padding-left: 14px; list-style: disc; }
+.leftovers button { padding: 3px 10px; }

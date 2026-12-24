@@ -1,0 +1,36 @@
+<!doctype html><title>trimmed Fangate gate and download page, observed 2026-12-23</title>
+<main></main>
+<script>
+  const log = (type, extra) => window.__log.push({ type, ...extra });
+  const steps = [
+    { key: 'instagram_visit:1', type: 'visit' },
+    { key: 'soundcloud_oauth', type: 'oauth', actions: [
+      { action: 'soundcloud_follow', display_name: 'A', display_link: 'https://soundcloud.com/a?utm_source=x' },
+      { action: 'soundcloud_repost', display_name: 'T', display_link: 'https://soundcloud.com/a/t/s-abc?utm_source=x' } ] },
+    { key: 'spotify_oauth', type: 'oauth', actions: [
+      { action: 'spotify_follow_artist', display_name: 'A', display_link: 'https://open.spotify.com/artist/abc123' } ] },
+    { key: 'soundcloud_comment', type: 'comment' },
+  ].map((s) => ({ ...s, completed: false }));
+  const session = () => ({ steps, completed: steps.every((s) => s.completed) });
+  window.fetch = async () => ({ ok: true, json: async () => JSON.parse(JSON.stringify(session())) });
+  const main = document.querySelector('main');
+  const render = () => {
+    const step = steps.find((s) => !s.completed);
+    if (!step) { main.innerHTML = '<p>Unlocked</p>'; return; }
+    if (step.type === 'comment') {
+      main.innerHTML = '<input placeholder="Say something about the track"><button type="button">Send the comment</button>';
+      main.querySelector('button').onclick = () => { log('comment', { text: main.querySelector('input').value }); finish(step); };
+      return;
+    }
+    main.innerHTML = '<button type="button"><span data-platform="x">.</span> Step</button>';
+    main.querySelector('button').onclick = () => { log('step', { key: step.key }); finish(step); };
+  };
+  const finish = (step) => { step.completed = true; render(); };
+  // The return from a sign-in: the site confirms, then routes to the download page.
+  if (location.pathname.startsWith('/oauth/')) setTimeout(() => { history.pushState({}, '', '/download/uid-1'); steps[0].completed = steps[1].completed = true; render(); }, 300);
+  else if (location.pathname.startsWith('/download/')) render();
+  else {
+    main.innerHTML = '<button type="button">Get the free download</button>';
+    main.querySelector('button').onclick = () => { history.pushState({}, '', '/download/uid-1'); render(); };
+  }
+</script>

@@ -1,0 +1,8 @@
+{
+  "hypeddit.com": {"script": "src/gates/hypeddit.js", "name": "Hypeddit", "fast": "src/lib/fast/hypeddit.js"},
+  "droploud.com": {"script": "src/gates/droploud.js", "name": "Droploud"},
+  "stillhype.io": {"script": "src/gates/stillhype.js", "name": "StillHype"},
+  "pumpyoursound.com": {"script": "src/gates/pumpyoursound.js", "name": "PumpYourSound"},
+  "timbrgate.com": {"script": "src/gates/others.js", "name": "TimbrGate"},
+  "fangate.eu": {"script": "src/gates/others.js", "name": "Fangate.eu"}
+}

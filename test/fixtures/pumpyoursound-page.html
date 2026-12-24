@@ -1,0 +1,18 @@
+<!doctype html><title>trimmed PumpYourSound fangate, observed 2026-12-23</title>
+<form id="frm-freeDownloadForm">
+  <div class="fangateStep fangateStep--soundcloud state ">1</div>
+  <div class="sn-connect-with-soundcloud socBtn__soundcloud">SoundCloud Follow</div>
+  <div class="fangateStep fangateStep--comment state ">2</div>
+  <input name="fangate_comment" value="super like">
+  <a id="fangate-send-comment" class="sn-connect-with-soundcloud fangate-send-comment">Send comment</a>
+  <div id="who-will-you-follow">You will follow: <a href="https://soundcloud.com/one?utm_medium=api">one</a></div>
+  <div> You will repost and like: <a href="https://soundcloud.com/one/track?utm_medium=api">track</a></div>
+  <input type="submit" name="send" value="Download">
+</form>
+<script>
+  const log = (type, extra) => window.__log.push({ type, ...extra });
+  const tick = (kind) => setTimeout(() => document.querySelector(`.fangateStep--${kind}`).classList.add('ok'), 200);
+  document.querySelector('.socBtn__soundcloud').onclick = () => { log('connect'); tick('soundcloud'); };
+  document.querySelector('.fangate-send-comment').onclick = () => { log('comment', { text: document.querySelector('[name=fangate_comment]').value }); tick('comment'); };
+  document.querySelector('form').onsubmit = (e) => { e.preventDefault(); log('download'); };
+</script>

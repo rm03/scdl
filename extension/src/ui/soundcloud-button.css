@@ -1,0 +1,60 @@
+/* Colours, height and type come from SoundCloud's own .sc-button classes (so both themes match).
+   :where() rules are a low-priority fallback for places where those styles do not apply. */
+:where(.scdl-btn) {
+  border: 0;
+  border-radius: 4px;
+  background: #f3f3f3;
+  color: #121212;
+  font: 600 14px/20px system-ui, sans-serif;
+  padding: 6px 12px;
+}
+:where(body.theme-dark .scdl-btn, .mui-theme-dark .scdl-btn) { background: #303030; color: #fff; }
+
+.sc-button.scdl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sc-button.scdl-btn > div { display: flex; flex: none; }
+.sc-button.scdl-btn svg { width: 16px; height: 16px; display: block; }
+.sc-button.scdl-btn .scdl-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.sc-button.scdl-btn:focus-visible { outline: 2px solid #2b7fff; outline-offset: 2px; }
+
+.sc-button.scdl-btn[data-state="working"] { cursor: default; }
+.sc-button.scdl-btn[data-state="working"] svg { animation: scdl-spin 0.9s linear infinite; }
+.sc-button.scdl-btn[data-state="needs_you"] { box-shadow: inset 0 0 0 1px #f50; }
+.sc-button.scdl-btn[data-state="needs_you"] svg { color: #f50; }
+.sc-button.scdl-btn[data-state="done"] svg { color: #1f9d55; }
+.sc-button.scdl-btn[data-state="failed"] svg { color: #e5484d; }
+.sc-button.scdl-btn[data-state="link"] { background: transparent; box-shadow: inset 0 0 0 1px rgba(127, 127, 127, 0.35); font-weight: 400; }
+
+/* Grid tiles: a small button over the artwork's top right corner. */
+.scdl-host { position: relative; }
+.scdl-host > .sc-button.scdl-btn--tile {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 10;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: rgba(18, 18, 18, 0.82);
+  color: #fff;
+}
+.scdl-host > .sc-button.scdl-btn--tile[data-state="link"] { box-shadow: none; background: rgba(18, 18, 18, 0.6); }
+
+@keyframes scdl-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .sc-button.scdl-btn svg { animation: none !important; }
+}

@@ -1,0 +1,122 @@
+<!doctype html>
+<!-- Imitation of Droploud's "dltg-" React gate (markup and enabling rules taken from its component).
+     Screens render asynchronously. window.__cfg.screens is the step sequence. -->
+<meta charset="utf-8">
+<div class="dltg-root"><div class="dltg-stage"></div></div>
+<script>
+  const log = (type, extra) => window.__log.push({ type, ...extra });
+  const stage = document.querySelector('.dltg-stage');
+  const queue = [...window.__cfg.screens];
+  const panel = (title, body) =>
+    `<section class="ds-panel ds-gate-card"><div class="ds-gate-pane"><h2 class="ds-gate-t" id="dltg-card-t">${title}</h2>${body}</div></section>`;
+  const next = () => setTimeout(() => show(queue.shift()), 250);
+  const on = (selector, fn) => stage.querySelectorAll(selector).forEach((el) => el.addEventListener('click', (e) => fn(el, e)));
+  const nbsp = (s) => s.replace(/ (\S+ \S+ \S+)$/, (_, tail) => ' ' + tail.replaceAll(' ', '\u00a0'));
+
+  function show(name) {
+    stage.innerHTML = screens[name].html();
+    screens[name].bind?.();
+  }
+
+  const screens = {
+    reveal: {
+      html: () => panel('Free download', '<button type="button" class="ds-btn ds-solid">Free download</button>'),
+      bind: () => on('button', () => { log('reveal'); next(); }),
+    },
+    email: {
+      html: () => panel('Free download', `<form novalidate><input id="dltg-email" type="email">
+        <label class="ds-check"><input type="checkbox" name="consent"><span>I agree</span></label>
+        <button type="submit" class="ds-btn" disabled>Free download</button></form>`),
+      bind: () => {
+        const form = stage.querySelector('form');
+        const [email, box] = form.querySelectorAll('input');
+        let value = '';
+        const sync = () => { form.querySelector('button').disabled = !(value.includes('@') && box.checked); };
+        email.addEventListener('input', () => { value = email.value; sync(); });
+        box.addEventListener('change', sync);
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          log('email', { email: value, consent: box.checked });
+          next();
+        });
+      },
+    },
+    sc: {
+      html: () => panel('Connect SoundCloud', `
+        <div class="ds-field"><label for="dltg-sc-comment">Your comment</label><input id="dltg-sc-comment" type="text"></div>
+        <div class="dltg-sc-start"><button type="button" class="ds-btn ds-sc-btn" disabled>Connect with SoundCloud</button>
+        <div class="ds-field"><span class="ds-hint" aria-label="Actions performed on your behalf">
+          <span>${nbsp('Follow @artist-one, @two and Droploud on SoundCloud')}</span>
+          <span>Like, repost and comment on “${nbsp('Song, follow me and like it')}”</span></span></div></div>`),
+      bind: () => {
+        const input = stage.querySelector('input');
+        const button = stage.querySelector('.ds-sc-btn');
+        let comment = '';
+        input.addEventListener('input', () => { comment = input.value; button.disabled = comment.trim().length < 2; });
+        button.addEventListener('click', () => {
+          log('connect', { popups: !!window.__popups, comment });
+          // With popups blocked the real page redirects this tab and comes back connected.
+          if (window.__cfg.redirect) { location.search = '?sc_connected=true'; return; }
+          setTimeout(next, 300);
+        });
+      },
+    },
+    manual: {
+      html: () => panel('Repost and like the track', `<ol class="dltg-sc-rows">
+        <li><span class="ds-task-name">1 · Tap Repost</span></li><li><span class="ds-task-name">2 · Tap the heart</span></li></ol>
+        <button type="button" class="ds-btn ds-solid">Open track on SoundCloud</button>`),
+      bind: () => on('button', (open) => {
+        log('openTrack');
+        setTimeout(() => {
+          open.insertAdjacentHTML('afterend', '<button type="button" class="ds-btn">Verify</button>');
+          open.textContent = 'Back to SoundCloud';
+          open.nextElementSibling.addEventListener('click', () => { log('verify'); next(); });
+        }, 200);
+      }),
+    },
+    honor: {
+      html: () => panel('Follow on Instagram', `<ul class="ds-honor-list">
+        ${['@a', '@b'].map((n) => `<li class="ds-honor-row"><span class="ds-honor-n"><a href="https://instagram.com/${n}" title="${n}">${n}</a></span>
+          <span class="ds-honor-act"><button type="button" class="ds-btn ds-h32">Open<span> Instagram, ${n}</span></button></span></li>`).join('')}
+        </ul><button type="button" class="ds-btn ds-disabled" data-honor-go aria-disabled="true">I've done it</button>`),
+      bind: () => {
+        const go = stage.querySelector('[data-honor-go]');
+        let opened = 0;
+        on('.ds-honor-act button', (b) => {
+          const row = b.closest('li');
+          if (!window.__popups) { row.classList.add('is-blocked'); return; } // a blocked row never counts
+          log('open');
+          row.classList.add('is-open');
+          b.remove();
+          if (++opened === 2) { go.removeAttribute('aria-disabled'); go.classList.remove('ds-disabled'); }
+        });
+        go.addEventListener('click', () => { if (opened === 2) { log('honorDone'); next(); } });
+      },
+    },
+    spotify: {
+      html: () => panel('Follow on Spotify', `<div class="dtr-social-wrap"><button class="ds-btn ds-solid">Connect Spotify</button>
+        <button class="ds-btn dtr-dlfollow-skip">Skip</button></div>`),
+      bind: () => on('button', (b) => { log(b.textContent === 'Skip' ? 'spotifySkip' : 'spotifyConnect'); next(); }),
+    },
+    disclaimer: {
+      html: () => panel('Terms', `<div class="dtr-social-wrap"><label class="ds-check dtr-check-block"><input type="checkbox">ok</label>
+        <button class="ds-btn" disabled>I confirm →</button></div>`),
+      bind: () => {
+        const box = stage.querySelector('input');
+        box.addEventListener('change', () => { stage.querySelector('button').disabled = !box.checked; });
+        on('button', () => { log('disclaimer'); next(); });
+      },
+    },
+    mystery: { html: () => panel('Something new', '<p>?</p>') },
+    done: {
+      html: () => panel('Download unlocked', '<button type="button" class="ds-btn ds-solid">Download</button>'),
+      bind: () => on('button', () => log('download')),
+    },
+  };
+
+  // After the redirect the page briefly shows the connect step before it learns it is connected.
+  if (location.search.includes('sc_connected')) {
+    queue.splice(0, queue.indexOf('sc') + 1);
+    setTimeout(() => { show('sc'); setTimeout(next, 1500); }, 400);
+  } else setTimeout(() => show(queue.shift()), 400);
+</script>

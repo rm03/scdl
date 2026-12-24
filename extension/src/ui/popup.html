@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Free DL</title>
+  <link rel="stylesheet" href="ui.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <h1>Free DL</h1>
+    <button type="button" id="settings" class="plain">Settings</button>
+  </header>
+  <main>
+    <div id="track-action" hidden>
+      <button type="button" id="download" class="primary">Download this track</button>
+    </div>
+    <p id="message" class="error" role="alert" hidden></p>
+    <section id="current" aria-label="Current download" aria-live="polite"></section>
+    <section id="recent" hidden>
+      <h2>Recent</h2>
+      <ul id="recent-list"></ul>
+    </section>
+    <p id="empty" class="muted" hidden>No downloads yet. Open a track on SoundCloud and click Free DL.</p>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>

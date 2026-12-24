@@ -1,0 +1,13 @@
+<!doctype html><title>trimmed StillHype gate, observed 2026-12-23</title>
+<div><button type="button" id="follow"> Follow on SoundCloud</button></div>
+<button type="button" id="unlock" disabled>Complete 1 more to unlock</button>
+<script>self.__next_f=self.__next_f||[]</script><script>self.__next_f.push([1,"a:{\"campaign\":{\"gate_steps\":[{\"id\":\"s1\",\"type\":\"soundcloud_follow\",\"label\":\"Follow [now]\",\"required\":true,\"target_user_id\":\"https://soundcloud.com/artist\"}],\"slug\":\"x\"}}"])</script>
+<script>
+  const log = (type) => window.__log.push({ type });
+  const unlock = document.querySelector('#unlock');
+  document.querySelector('#follow').onclick = () => {
+    log('connect');
+    setTimeout(() => { unlock.disabled = false; unlock.textContent = 'Unlock download'; }, 200);
+  };
+  unlock.onclick = () => log('download');
+</script>

@@ -1,0 +1,22 @@
+<!doctype html><title>trimmed TimbrGate gate, observed 2026-12-23</title>
+<div class="gk-ctaw"><button type="button" class="gk-cta">Follow on SoundCloud</button></div>
+<div class="gk-rows">
+  <div class="gk-rowin" data-gk-rowin="sc"><div class="gk-row" data-state="enforced"><button class="gk-pb" disabled>Connect above</button></div></div>
+  <div class="gk-rowin" data-gk-rowin="ig"><div class="gk-row" data-state="idle"><button class="gk-pb">Follow @x</button></div></div>
+</div>
+<button type="button" class="gk-dl gk-off">2 steps left to unlock</button>
+<script>
+  const log = (type) => window.__log.push({ type });
+  const done = (id) => {
+    document.querySelector(`[data-gk-rowin="${id}"] .gk-row`).dataset.state = 'done';
+    if (document.querySelectorAll('.gk-row[data-state="done"]').length === 2) {
+      const dl = document.querySelector('.gk-dl');
+      dl.className = 'gk-dl gk-open';
+      dl.textContent = 'Download Song.mp3';
+    }
+  };
+  window.fetch = async () => ({ ok: true, json: async () => window.__cfg.gate });
+  document.querySelector('[data-gk-rowin="ig"] button').onclick = () => { log('visit'); setTimeout(() => done('ig'), 100); };
+  document.querySelector('.gk-cta').onclick = () => { log('connect'); setTimeout(() => done('sc'), 300); };
+  document.querySelector('.gk-dl').onclick = () => log('download');
+</script>

@@ -1,0 +1,78 @@
+<!doctype html>
+<!-- A small imitation of Hypeddit's gate scripts (gate-ul-preview.js, verify-email-ul.js, custom.js),
+     driving slides trimmed from real gates. window.__cfg.steps picks the slides. -->
+<meta charset="utf-8">
+<style>
+  .hide { display: none !important; }
+  .fangate-slider-content.upcomming-slide, .fangate-slider-content.move-left { display: none; }
+</style>
+<a href="javascript:void(0)" id="downloadProcess">Download</a>
+<div class="hype-download-gate-steps-wrapper hide"><div id="all"></div></div>
+<input type="hidden" id="nwSteps">
+<!--SLIDES-->
+<script>
+  const log = (type, extra) => window.__log.push({ type, ...extra });
+  const $$ = (s) => [...document.querySelectorAll(s)];
+  const steps = window.__cfg.steps;
+  document.querySelector('#nwSteps').value = steps.join(',');
+  for (const key of [...steps, 'dw']) {
+    document.querySelector('#all').append(document.querySelector('#slide-' + key).content.cloneNode(true));
+  }
+  $$('#all .fangate-slider-content')[0].classList.remove('upcomming-slide');
+  if (window.__cfg.spotifyOptOut) {
+    document.querySelector('#all .sp p').insertAdjacentHTML('beforeend',
+      '<span id="optInSectionSpotify">Add future songs or <a class="optOutOption" data-type="spotify" href="javascript:void(0)">opt out</a></span>');
+  }
+  if (window.__cfg.albumSave) {
+    const save = document.querySelector('#all .sp [data-track_id]');
+    save.href = save.href.replace('/track/', '/album/');
+  }
+  if (window.__cfg.spotifySkip) {
+    document.querySelector('#all .sp .row').insertAdjacentHTML('beforeend',
+      '<a href="javascript:void(0)" id="skipper_sp" data-step="sp">Skip</a>');
+  }
+  const next = (el) => {
+    const slide = el.closest('.fangate-slider-content');
+    slide.classList.add('move-left');
+    slide.nextElementSibling?.classList.remove('upcomming-slide');
+  };
+  window.PopupCenterDual = (url) => { log('popup', { url }); window.open(url).focus(); };
+  window.inAppSetup = () => {};
+  window.jumpGate = () => {};
+  document.querySelector('#downloadProcess').onclick = () =>
+    document.querySelector('.hype-download-gate-steps-wrapper').classList.remove('hide');
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('[id$="_status"] a');
+    if (link) {
+      link.classList.replace('undone', 'done');
+      log('link', { step: link.closest('.fangate-slider-content').classList[0] });
+      return;
+    }
+    const b = e.target.closest('.optOutOption, [id]');
+    if (!b) return;
+    if (b.classList.contains('optOutOption')) { log('optOut'); b.parentElement.classList.add('hide'); return; }
+    const channel = b.id.match(/^skipper_(\w+)_channel$/);
+    if (channel) {
+      if (!b.closest('.fangate-slider-content').querySelector('a.undone')) {
+        b.classList.add('hide');
+        document.querySelector(`#skipper_${channel[1]}_next`).classList.remove('hide');
+      }
+    } else if (b.id.startsWith('skipper_')) {
+      log('skip', { id: b.id });
+      next(b);
+    } else if (b.id === 'email_to_downloads_next') {
+      log('email', { name: document.querySelector('#email_name').value, email: document.querySelector('#email_address').value });
+      if (window.__cfg.captcha && !document.querySelector('[name="g-recaptcha-response"]')) {
+        document.querySelector('#gatePreviewCaptcha').classList.remove('hide');
+        document.querySelector('#html_element').innerHTML = '<div style="width:300px;height:70px">captcha</div>';
+        return;
+      }
+      setTimeout(() => next(b), 100);
+    } else if (b.id === 'login_to_sp') {
+      log('connect', { popups: !!window.__popups });
+      setTimeout(() => next(b), window.__cfg.approveAfter ?? 300);
+    } else if (b.id === 'gateDownloadButton') {
+      log('download');
+    }
+  });
+</script>

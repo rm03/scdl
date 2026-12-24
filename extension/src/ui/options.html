@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Free DL settings</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="ui.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Free DL settings</h1>
+      <p id="saved" role="status" class="muted"></p>
+    </header>
+
+    <form id="form" autocomplete="off" novalidate>
+      <section>
+        <label for="email">Email</label>
+        <input type="email" id="email" spellcheck="false" placeholder="For pages that ask for one">
+        <label for="name">First name</label>
+        <input type="text" id="name">
+        <label for="comments">Comments, one per line</label>
+        <textarea id="comments" rows="4" placeholder="🔥🔥"></textarea>
+      </section>
+
+      <section>
+        <div class="check">
+          <label><input type="checkbox" id="cleanup"> Clean up after downloads</label>
+          <span class="tip" tabindex="0" role="note" aria-label="Removes the follows, likes, reposts and comments a download added. Anything you already had stays."></span>
+        </div>
+        <div class="check">
+          <label><input type="checkbox" id="spotify" disabled> Clean up Spotify too</label>
+          <span class="tip" tabindex="0" role="note" aria-label="Removes the Spotify follows and saves a download added. You sign in to Spotify once."></span>
+        </div>
+        <p id="spotify-state" role="status" class="error" hidden></p>
+        <div class="check">
+          <label><input type="checkbox" id="autoApprove"> Approve SoundCloud access for me</label>
+          <span class="tip" tabindex="0" role="note" aria-label="Presses Allow when a download page asks to use your SoundCloud account. You can remove its access in SoundCloud's settings."></span>
+        </div>
+        <div class="check">
+          <label><input type="checkbox" id="closeTab"> Close the download tab when done</label>
+        </div>
+      </section>
+    </form>
+  </main>
+  <script src="options.js"></script>
+</body>
+</html>

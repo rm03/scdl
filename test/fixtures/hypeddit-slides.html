@@ -1,0 +1,196 @@
+<!-- Slides trimmed from real Hypeddit gates (svg/script/img and OAuth state removed). -->
+<template id="slide-email">
+<div class="email fangate-slider-content upcomming-slide" data-group="1" id="section-one" >
+                                    <!-- gate-step-email-section -->
+<a href="javascript:void(0)" class="hype-btn hype-btn-green hype-btn-xlarge hype-w-100 step_button_1  hide " data-group="1" onclick="jumpGate(this,'email');">Email address</a>
+<div class="hype-sidebar-step-form " id="step_email">
+    <div class="row">
+        <div class="col-sm-12">
+            <h4>Please support the artist to unlock your download</h4>
+        </div>
+                    <div class="col-sm-12">
+                <div class="hype-form-group">
+                    <label class="hype-form-label">First name</label>
+                    <div class="hype-form-select">
+                        <input type="text" class="hype-form-control" name="email_name" id="email_name" autocomplete="off" >
+                        <div class="name_error_email_name hype-invalid-feedback"></div>
+                    </div>
+                </div>
+            </div>
+        <div class="col-sm-12">
+            <div class="hype-form-group">
+                <label class="hype-form-label">Email address</label>
+                <div class="hype-form-select">
+                    <input type="text" class="hype-form-control" name="email_address" id="email_address" autocomplete="off">
+                    <div class="name_error_email hype-invalid-feedback"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-12 hide" id="gatePreviewCaptcha">
+            <div class="hype-form-group">
+                <div id="html_element"></div>
+            </div>
+        </div>
+        <div class="col-sm-12">
+            <input type="hidden" class="form-control" name="stage" id="stage" value=''>
+            <button type="button" id="email_to_downloads_next" class="hype-btn hype-btn-green hype-w-100 email_to_downloads">Share email address</button>
+        </div>
+        <div class="col-sm-12">
+            <div class="hype-siderbar-connect-text">
+                <p>By providing your email address, you agree that your email address will be shared with the author of this download and that you may receive emails from the author and Hypeddit. You can withdraw this consent from Hypeddit or the author of this content by unsubscribing from any emails received. For more information see our Privacy Policy <a href="/privacy" rel="noopener" target="_blank" class="hype-connect-link">here</a>.</p>
+                                    <p>Don't have an email address? <a href="javascript:void(0)" id="skipper_email" data-step="email" class="hype-connect-link">Skip to next step</a>.</p>
+                            </div>
+        </div>
+    </div>
+</div>
+                                                            </div>
+</template>
+<template id="slide-sc">
+<div class="sc fangate-slider-content upcomming-slide" data-group="1" id="section-one" >
+                                    <!-- gate-step-sc-seciton -->
+<a href="javascript:void(0)" class="hype-btn hype-btn-social hype-btn-soundcloud hype-btn-xlarge hype-w-100 button-highlight step_button_1  hide " data-group="1" onclick="jumpGate(this,'sc');">
+    <i>
+    </i>SoundCloud</a>
+<div class="hype-sidebar-step-form " id="step_sc">
+    <div class="row">
+        <div class="col-sm-12">
+            <h4>Please support the artist to unlock your download</h4>
+        </div>
+                    <!-- gate-step-sc-no-api-section -->
+<div class="col-sm-12">
+    <span id="soundcloud_status">
+                                                                                                                                                <a class="hype-btn hype-btn-social hype-btn-soundcloud hype-btn-xlarge hype-w-100 hype-btn-truncate undone"  href="javascript:void(0);" alt="Follow on SoundCloud" data-step="follow" onclick="PopupCenterDual('https://soundcloud.com/estee1','sc_popup','800','500'); $(this).removeClass('undone');" data-url="https://soundcloud.com/estee1" data-title="Estee" data-type="soundcloud">
+                            <i>
+                            </i> <span>Follow Estee</span></a>
+            <a class="hype-btn hype-btn-social hype-btn-soundcloud hype-btn-xlarge hype-w-100 undone" href="javascript:void(0);" alt="Like on SoundCloud" data-step="like" onclick="PopupCenterDual('https://soundcloud.com/estee1/estee-shellaverse-dub?si=9ec7c810d7544831b789d3d047e4ca63&amp;utm_source=clipboard&amp;utm_medium=text&amp;utm_campaign=social_sharing','st_popup','500','500'); $(this).removeClass('undone');" data-url="https://soundcloud.com/estee1/estee-shellaverse-dub?si=9ec7c810d7544831b789d3d047e4ca63&amp;utm_source=clipboard&amp;utm_medium=text&amp;utm_campaign=social_sharing" data-title="ESTEE - SHELLAVERSE DUB *FREE DOWNLOAD*" data-type="soundcloud">
+                <i>
+                </i> Like My Track</a>
+            <a class="hype-btn hype-btn-social hype-btn-soundcloud hype-btn-xlarge hype-w-100 undone" href="javascript:void(0);" alt="Comment on My Track" data-step="comment" onclick="PopupCenterDual('https://soundcloud.com/estee1/estee-shellaverse-dub?si=9ec7c810d7544831b789d3d047e4ca63&amp;utm_source=clipboard&amp;utm_medium=text&amp;utm_campaign=social_sharing','sc_popup','800','500'); $(this).removeClass('undone');" data-url="https://soundcloud.com/estee1/estee-shellaverse-dub?si=9ec7c810d7544831b789d3d047e4ca63&amp;utm_source=clipboard&amp;utm_medium=text&amp;utm_campaign=social_sharing" data-title="ESTEE - SHELLAVERSE DUB *FREE DOWNLOAD*" data-type="soundcloud">
+                <i>
+                </i> Comment On My Track</a>
+            <a class="hype-btn hype-btn-social hype-btn-soundcloud hype-btn-xlarge hype-w-100 undone" href="javascript:void(0);" alt="Repost My Track" data-step="repost" onclick="PopupCenterDual('https://soundcloud.com/estee1/estee-shellaverse-dub?si=9ec7c810d7544831b789d3d047e4ca63&amp;utm_source=clipboard&amp;utm_medium=text&amp;utm_campaign=social_sharing','sc_popup','800','500'); $(this).removeClass('undone');" data-url="https://soundcloud.com/estee1/estee-shellaverse-dub?si=9ec7c810d7544831b789d3d047e4ca63&amp;utm_source=clipboard&amp;utm_medium=text&amp;utm_campaign=social_sharing" data-title="ESTEE - SHELLAVERSE DUB *FREE DOWNLOAD*" data-type="soundcloud">
+                <i>
+                </i> Repost My Track</a>
+        <div class="select">
+            <div class="name_error_soundcloud hype-invalid-feedback hype-mb-1"></div>
+        </div>
+    </span>
+</div>
+<div class="col-sm-12">
+    <div class="hype-form-group has-margin-bottom--off">
+        <a type="button" id="skipper_sc_channel" class="hype-btn hype-btn-gray hype-w-100 button-next" href="javascript:void(0);">Next</a>
+        <button type="button" data-step="sc" id="skipper_sc_next" class="hype-btn hype-btn-gray hype-w-100 button-next  hide ">Next</button>
+    </div>
+</div>
+<div class="col-sm-12">
+    <div class="hype-siderbar-connect-text">
+                    </div>
+</div>            </div>
+</div>
+                                                            </div>
+</template>
+<template id="slide-ig">
+<div class="ig fangate-slider-content upcomming-slide" data-group="2" id="section-one" >
+                                    <!-- gate-step-ig-section -->
+<a href="javascript:void(0)" class="hype-btn hype-btn-social hype-btn-instagram hype-btn-xlarge hype-w-100 button-instagram step_button_2  hide " data-group="2" onclick="jumpGate(this,'ig');">
+    <i>
+    </i>Instagram</a>
+<div class="hype-sidebar-step-form " id="step_ig">
+    <div class="row">
+        <div class="col-sm-12">
+            <h4>Please support the artist to unlock your download</h4>
+        </div>
+                                                    <div class="col-sm-12">
+                    <span id ="instagram_status">
+                                                                                                                                                                                        <a class="hype-btn hype-btn-social hype-btn-instagram hype-btn-xlarge hype-w-100 button-instagram-1 hype-btn-truncate undone" href="javascript:void(0);" alt="Follow on Instagram" onclick="PopupCenterDual('https://www.instagram.com/esteeuk','ig_popup','500','500');$(this).removeClass('undone');"  data-url="https://www.instagram.com/esteeuk" data-title=" esteeuk">
+                                        <i>
+                                        </i> <span>Follow  esteeuk</span></a>
+                        <div class="select">
+                            <div class="name_error_instagram hype-invalid-feedback hype-mb-1"></div>
+                        </div>
+                    </span>
+                </div>
+                <div class="col-sm-12">
+                    <div class="hype-form-group has-margin-bottom--off">
+                            <button type="button" id="skipper_ig_channel" class="hype-btn hype-btn-gray hype-w-100 button-next" href="javascript:void(0);">Next</button>
+                        <button type="button" data-step="ig" id="skipper_ig_next" class="hype-btn hype-btn-gray hype-w-100 button-next  hide ">Next</button>
+                    </div>
+                </div>
+                <div class="col-sm-12">
+                    <div class="hype-siderbar-connect-text">
+                                            </div>
+                </div>
+                        </div>
+</div>
+                                                            </div>
+</template>
+<template id="slide-sp">
+<div class="sp fangate-slider-content upcomming-slide" data-group="1" id="section-one" >
+                                    <!-- gate-step-sp-section -->
+<a href="javascript:void(0)" class="hype-btn hype-btn-social hype-btn-spotify hype-btn-xlarge hype-w-100 step_button_1  hide " data-group="1" onclick="jumpGate(this,'sp');">
+    <i>
+    </i> Spotify</a>
+<div class="hype-sidebar-step-form " id="step_sp">
+    <div class="row">
+        <div class="col-sm-12">
+            <h4>Please support the artist to unlock your download</h4>
+        </div>
+                    <div class="col-sm-12">
+                <a href="javascript:void(0)" onclick="inAppSetup(this,1);PopupCenterDual('https://accounts.spotify.com/authorize?client_id=9c614b533ec24ff9a19a3e8406f86821&amp;redirect_uri=https%3A%2F%2Fhypeddit.com%2Fspotify_callback&amp;response_type=code&amp;scope=user-library-modify+playlist-modify-public+playlist-modify-private+user-follow-modify+user-read-email&amp;state=TRIMMED','sp_popup','500','500');" id="login_to_sp" class="hype-btn hype-btn-social hype-btn-spotify hype-btn-xlarge hype-w-100" data-type="spotify">
+                    <i>
+                    </i>Connect</a>
+                                    <div class="hype-siderbar-connect-text hide" id="dialog-action">               
+                        <p>Having trouble with Spotify login? <a class="hype-connect-link" type="button" href="javascript:void(0)" onclick="PopupCenterDual('https://accounts.spotify.com/authorize?client_id=9c614b533ec24ff9a19a3e8406f86821&amp;redirect_uri=https%3A%2F%2Fhypeddit.com%2Fspotify_callback&amp;response_type=code&amp;scope=user-library-modify+playlist-modify-public+playlist-modify-private+user-follow-modify+user-read-email&amp;state=TRIMMED','sp_popup','500','500');" id="login_to_spinapp">Click here</a> </p>
+                    </div>
+            </div>
+            <div class="col-sm-12">
+                <div class="hype-siderbar-connect-text">
+                    <p>
+                        Connect with Spotify to
+                        follow
+                                                            <a class="hype-connect-link" data-accid="ART|6Mek67pKmBw5N3FZnAc2J8" rel=noopener target="_blank"
+                                        href="https://open.spotify.com/artist/6Mek67pKmBw5N3FZnAc2J8" 
+                                    >
+                                    Citadelle</a>                                                                    
+                                                                    <input type="hidden" name="additional_sp_user_id[]" id="additional_sp_user_id1" value="ART|6Mek67pKmBw5N3FZnAc2J8" />
+                                                                                                         and
+                                                        save <a class="hype-connect-link" 
+                                    data-track_id="028wyAkegY41dMtsHpjGzO" 
+                                    rel=noopener 
+                                    target="_blank"
+                                                                            href="https://open.spotify.com/track/028wyAkegY41dMtsHpjGzO" 
+                                    >
+                                        Ghost
+                                                                    </a> to your Spotify library.
+                                <input type="hidden" name="track_id" id="track_id" value="028wyAkegY41dMtsHpjGzO" />
+                                                    <input type="hidden" name="lifetime_fan_sp" id="lifetime_fan_sp" value="1"/>
+                            <span id="optInSectionSpotify">Add future songs by <b>Michael Jackson</b> to my Spotify library or <a href="javascript:void(0)" class="optOutOption hype-connect-link" data-type="spotify">opt out</a>.</span>
+                            <span id="optOutSectionSpotify" class="hide">You can also <a href="javascript:void(0)" class="optInOption hype-connect-link" data-type="spotify">opt in</a> to add future songs by <b>Michael Jackson</b> to your Spotify library.</span>
+                                            </p>
+                    <!-- HYPE-1113 add disclaimer-->
+                                    </div>
+            </div>
+            </div>
+</div>
+                                                            </div>
+</template>
+<template id="slide-dw">
+<div class="dw fangate-slider-content upcomming-slide" id="section-one" data-group="1000">
+    <div class="hype-sidebar-step-form">
+        <div class="row">
+                <div class="col-sm-12">
+                    <h4 id="download_email_step_hide_heading" >Thank you for your support!</h4>
+                    <a href="javascript:void(0);" id="gateDownloadButton" data-type="gate" class="hype-btn hype-btn-green hype-btn-xlarge hype-w-100 login-to-soundcloud-common free_dwln ">Download</a>
+                </div>
+                                    <div class="col-sm-12">
+                        <a href="https://hypeddit.com/music/genre/dubstep" class="hype-btn hype-btn-black hype-btn-xlarge hype-w-100 btn-block more-free-tracks-common disabled top_100">See Top 100 Downloads</a>
+                    </div>
+                    <div class="col-sm-12">
+                        <div class="hype-siderbar-connect-text">
+                            <p>By accessing or downloading this content, you agree to be bound by our <a href='/terms' rel="noopener" target="_blank" class="hype-connect-link">Terms and Conditions of Use</a>.</p>
+                        </div>
+                    </div>
+                                    </div>
+    </div>
+</div>
+</template>

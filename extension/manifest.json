@@ -1,0 +1,155 @@
+{
+  "manifest_version": 3,
+  "name": "Free DL for SoundCloud",
+  "version": "0.1.0",
+  "description": "One-click free downloads from SoundCloud, with the follows, likes, reposts and comments cleaned up afterwards.",
+  "minimum_chrome_version": "120",
+  "background": {
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
+  "permissions": [
+    "storage",
+    "downloads",
+    "alarms",
+    "scripting",
+    "contentSettings",
+    "identity",
+    "webNavigation"
+  ],
+  "host_permissions": [
+    "https://soundcloud.com/*",
+    "https://hypeddit.com/*",
+    "https://www.hypeddit.com/*",
+    "https://droploud.com/*",
+    "https://www.droploud.com/*",
+    "https://stillhype.io/*",
+    "https://www.stillhype.io/*",
+    "https://pumpyoursound.com/*",
+    "https://www.pumpyoursound.com/*",
+    "https://timbrgate.com/*",
+    "https://www.timbrgate.com/*",
+    "https://fangate.eu/*",
+    "https://www.fangate.eu/*",
+    "https://api.spotify.com/*",
+    "https://accounts.spotify.com/*"
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "src/ui/popup.html",
+    "default_title": "Free DL"
+  },
+  "options_ui": {
+    "page": "src/ui/options.html",
+    "open_in_tab": true
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://soundcloud.com/*"
+      ],
+      "js": [
+        "src/sc-bridge.js",
+        "src/ui/soundcloud-button.js"
+      ],
+      "css": [
+        "src/ui/soundcloud-button.css"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://soundcloud.com/n/*"
+      ],
+      "js": [
+        "src/ui/soundcloud-button.js"
+      ],
+      "css": [
+        "src/ui/soundcloud-button.css"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "https://secure.soundcloud.com/authorize*"
+      ],
+      "js": [
+        "src/sc-consent.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://hypeddit.com/*",
+        "https://www.hypeddit.com/*"
+      ],
+      "js": [
+        "src/gates/common.js",
+        "src/gates/hypeddit.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://droploud.com/*",
+        "https://www.droploud.com/*"
+      ],
+      "js": [
+        "src/gates/common.js",
+        "src/gates/droploud.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://stillhype.io/*",
+        "https://www.stillhype.io/*"
+      ],
+      "js": [
+        "src/gates/common.js",
+        "src/gates/stillhype.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://pumpyoursound.com/*",
+        "https://www.pumpyoursound.com/*"
+      ],
+      "js": [
+        "src/gates/common.js",
+        "src/gates/pumpyoursound.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://timbrgate.com/*",
+        "https://www.timbrgate.com/*"
+      ],
+      "js": [
+        "src/gates/common.js",
+        "src/gates/others.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://fangate.eu/*",
+        "https://www.fangate.eu/*"
+      ],
+      "js": [
+        "src/gates/common.js",
+        "src/gates/others.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsFbY70czDRxeX8R36HjI/0hwQR75NR+/LggLo+DRcvb9bjn5sBXR87yNTMPoqhZfmWeAgo7RINRW+WytlkQ0sx6hjuwgdf4mN8imJiiDo873AfpAlH24iTS2hVRiXEbBF4JbSMVFAH5p66gdpoz2rOI8/oru9JKTZPFFkFi7+QunNVJfSbzPbfObrqA4e+AnvQ/gSfFFkU1PW40qma/dFxTN1dm2e6//Qxb1Ew0UBsczE9NjtGzuUiFvGyR6sXf2pBkav+su1ieMJxz7ra/tsE7yz0tM7u5h6X+TJ5Ik9z35fvk8QOD38KPkvkyvO0FbWqPIMcBAkxFMI7sBEjJz4QIDAQAB"
+}
