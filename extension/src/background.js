@@ -330,7 +330,9 @@ async function onGate(msg, tab) {
   await gateTab?.catch(() => {});
   const run = await activeRun();
   const priv = run && (await getPriv(run.id));
-  const mine = run && priv.tabId === tab?.id && run.state !== 'cleaning';
+  // A gate the user has just clicked in may open SoundCloud's approval in a window of its own.
+  const own = (id) => id === priv.tabId || (msg.type === 'gate:consent' && openedBy.get(id) === priv.tabId);
+  const mine = run && tab && own(tab.id) && run.state !== 'cleaning';
   if (msg.type === 'gate:hello') {
     if (!mine || priv.downloadingAt) return { run: null };
     const s = await settings();
@@ -398,8 +400,8 @@ async function onGate(msg, tab) {
       return { ok: true };
     }
     case 'gate:fail':
-      // `tell` marks a reason the user can do something with. The rest is only for debugging.
-      await patchPriv(run.id, { why: msg.reason });
+      // `tell` marks a reason the user can do something with. The rest is a tooltip, for bug reports.
+      await patchRun(run.id, { why: msg.tell ? null : msg.reason });
       await finishRun(run.id, msg.tell ? msg.reason : `Could not get the file from ${run.gateHost}`);
       return { ok: true };
   }
@@ -465,7 +467,9 @@ chrome.alarms.onAlarm.addListener(async ({ name }) => {
 
 // Links a gate opens just so they count as visited. (A tab's openerTabId is no use here: for a gate working in the
 // background it names whichever tab the user is looking at.)
+const openedBy = new Map(); // tab -> the tab that opened it
 chrome.webNavigation.onCreatedNavigationTarget.addListener(async ({ sourceTabId, tabId }) => {
+  openedBy.set(tabId, sourceTabId);
   const run = await activeRun();
   if (!run) return;
   const priv = await getPriv(run.id);
@@ -473,6 +477,7 @@ chrome.webNavigation.onCreatedNavigationTarget.addListener(async ({ sourceTabId,
 });
 
 chrome.tabs.onRemoved.addListener(async (tabId) => {
+  openedBy.delete(tabId);
   if (tabId === helperTab) helperTab = null;
   const run = await activeRun();
   if (!run || run.state === 'cleaning') return;

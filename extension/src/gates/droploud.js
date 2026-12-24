@@ -312,8 +312,8 @@
   // ---- fast path: the page's own requests, without waiting for the page. Only the SoundCloud approval is a real visit. ----
   const API = 'https://api.droploud.com/api';
   const SOUNDCLOUD = /^soundcloud_(follow|like|repost|comment)$/;
-  // Steps the page completes when a link was opened; nobody checks them.
-  const LINKS = /^(instagram|twitter|tiktok|youtube|facebook|beatport|mixcloud|spotify)_follow$|^spotify_save$/;
+  // Steps the page completes when a link was opened, or skipped for droploud_follow; nobody checks them.
+  const LINKS = /^(instagram|twitter|tiktok|youtube|facebook|beatport|mixcloud|spotify|droploud)_follow$|^spotify_save$/;
 
   async function post(path, body) {
     const res = await fetch(API + path, {

@@ -82,7 +82,7 @@
     $('recent-list').replaceChildren(...recent.map((run) => el('li', {},
       ...heading(run),
       status(run),
-      run.state === 'failed' && run.detail ? el('p', { className: 'detail', textContent: run.detail }) : null,
+      run.state === 'failed' && run.detail ? el('p', { className: 'detail', textContent: run.detail, title: run.why ?? '' }) : null,
       ...outcome(run))));
 
     $('recent').hidden = !recent.length;

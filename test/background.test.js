@@ -81,9 +81,21 @@ test('a technical failure is shown in plain words, a useful reason as it is', as
   await start('f1');
   await send({ type: 'gate:fail', reason: 'Stuck on step 3' }, tabOf('f1'));
   assert.match(run('f1').detail, /^Could not get the file from /);
+  assert.equal(run('f1').why, 'Stuck on step 3');
   await start('f2');
   await send({ type: 'gate:fail', reason: 'This page has no download', tell: true }, tabOf('f2'));
   assert.equal(run('f2').detail, 'This page has no download');
+});
+
+test('SoundCloud approval is pressed in a window the gate opened, not in one opened from elsewhere', async () => {
+  await start('w');
+  const ask = (id) => send({ type: 'gate:consent', redirectUri: `https://api.${run('w').gateHost}/callback` }, { id, windowId: 1 });
+  E.tc.l[0]({ tabId: 901, sourceTabId: tabOf('w').id });
+  E.tc.l[0]({ tabId: 902, sourceTabId: 7 });
+  await tick();
+  assert.equal((await ask(901)).approve, true);
+  assert.notEqual((await ask(902))?.approve, true);
+  await send({ type: 'gate:fail', reason: 'x' }, tabOf('w'));
 });
 
 test('a sweep that hangs keeps its alarm, and a reload picks the run up again', async () => {
