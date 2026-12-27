@@ -13,6 +13,13 @@ test('two tracks at once both run, and a double click is one run', async () => {
   assert.equal(S.store.runs.length, 3);
 });
 
+test('a SoundCloud tab that is asleep does not hold anything up', async () => {
+  S.asleep = true;
+  const probe = await Promise.race([send({ type: 'track:probe', permalink: link('d9') }), tick(1000)]);
+  S.asleep = false;
+  assert.equal(probe?.kind, 'direct');
+});
+
 test('cancel stops the download', async () => {
   await send({ type: 'run:cancel', runId: run('d1').id });
   await tick();

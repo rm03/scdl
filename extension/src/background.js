@@ -49,35 +49,43 @@ const ask = (tabId, msg) => chrome.tabs.sendMessage(tabId, msg);
 
 async function openHelper() {
   const tab = await chrome.tabs.create({ url: 'https://soundcloud.com/discover', active: false });
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 40; i++) {
     await new Promise((r) => setTimeout(r, 500));
-    try { await ask(tab.id, { type: 'sc:call', path: '/me' }); helperTab = tab.id; return tab.id; } catch { /* loading */ }
+    if (await awake(tab.id)) { helperTab = tab.id; return tab.id; }
   }
   chrome.tabs.remove(tab.id).catch(() => {});
   throw new Error('Could not reach SoundCloud');
 }
 
-async function scCall(msg) {
-  const m = { type: 'sc:call', ...msg };
-  const tabs = await chrome.tabs.query({ url: 'https://soundcloud.com/*', status: 'complete', discarded: false });
-  for (const t of tabs) {
-    // A failed send means no bridge there (tab predates the extension). Nothing was executed, so moving on is safe.
-    try { const r = await ask(t.id, m); if (r) return r; } catch { /* next */ }
-    try {
-      await chrome.scripting.executeScript({ target: { tabId: t.id }, files: ['src/sc-bridge.js'] });
-      const r = await ask(t.id, m);
-      if (r) return r;
-    } catch { /* next */ }
-  }
-  opening ??= openHelper().finally(() => { opening = null; });
-  return ask(await opening, m);
-}
-// A tab that never answers must not hold up a run.
+// Nothing a tab does may hold up a run: one that is asleep never answers, and never refuses either.
 const inTime = (work, ms) => new Promise((resolve, reject) => {
   const t = setTimeout(() => reject(new Error('SoundCloud did not answer')), ms);
   work.then(resolve, reject).finally(() => clearTimeout(t));
 });
-const sc = createSoundCloud((m) => inTime(scCall(m), 45_000));
+const PING_MS = 1500;
+const awake = (tabId) => inTime(ask(tabId, { type: 'sc:ping' }), PING_MS).then((r) => r === true, () => false);
+
+// A tab that answers right now. Asked before every call, so a call itself is only ever sent once.
+async function liveTab() {
+  const tabs = (await chrome.tabs.query({ url: 'https://soundcloud.com/*', status: 'complete', discarded: false })).filter((t) => !t.frozen);
+  return Promise.any(tabs.map(async ({ id }) => {
+    if (await awake(id)) return id;
+    // No bridge there: the tab predates the extension.
+    await inTime(chrome.scripting.executeScript({ target: { tabId: id }, files: ['src/sc-bridge.js'] }), PING_MS);
+    if (await awake(id)) return id;
+    throw new Error('asleep');
+  })).catch(() => null);
+}
+
+async function scCall(msg) {
+  let tabId = await liveTab();
+  if (tabId == null) {
+    opening ??= openHelper().finally(() => { opening = null; });
+    tabId = await opening;
+  }
+  return inTime(ask(tabId, { type: 'sc:call', ...msg }), 25_000);
+}
+const sc = createSoundCloud(scCall);
 
 async function closeHelper() {
   if (helperTab == null) return;
@@ -200,6 +208,7 @@ async function finishRun(id, error = null) {
   const priv = await getPriv(id);
   const s = await settings();
   await patchPriv(id, { error });
+  if (error && !run.why) await patchRun(id, { why: `Last step: ${run.detail}` });
   if (error === 'Cancelled' && priv.downloadId != null) chrome.downloads.cancel(priv.downloadId).catch(() => {});
   // A gate left open after a failure could still act on the account with nothing left to undo it.
   const close = () => { if (priv.tabId && (s.closeTab || error)) chrome.tabs.remove(priv.tabId).catch(() => {}); };
@@ -243,6 +252,7 @@ async function sweep(id, n) {
   try {
     const run = await findRun(id);
     const priv = await getPriv(id);
+    if (priv.gateUndo?.untouched) priv.expect = []; // the gate was never let in, so there is nothing to look for
     if (!run || (n === 1 && run.state !== 'cleaning')) return void (await chrome.alarms.clear(`sweep1:${id}`));
     if (n > 1 && ACTIVE.has(run.state)) return;
     const removed = priv.removed ?? [];

@@ -34,7 +34,7 @@
     url.searchParams.set('client_id', (await getClientId()) ?? '');
     const token = document.cookie.match(/(?:^|; )oauth_token=([^;]+)/)?.[1];
     const headers = token ? { Authorization: `OAuth ${decodeURIComponent(token)}` } : {};
-    const res = await fetch(url, { method, headers });
+    const res = await fetch(url, { method, headers, signal: AbortSignal.timeout(20_000) });
     const text = await res.text();
     let data = null;
     try { data = text ? JSON.parse(text) : null; } catch { /* non-JSON body */ }
@@ -42,7 +42,9 @@
   }
 
   chrome.runtime.onMessage.addListener((msg, sender, reply) => {
-    if (sender.id !== chrome.runtime.id || msg?.type !== 'sc:call') return;
+    if (sender.id !== chrome.runtime.id) return;
+    if (msg?.type === 'sc:ping') return void reply(true);
+    if (msg?.type !== 'sc:call') return;
     call(msg).then(reply, (e) => reply({ status: 0, error: String(e?.message ?? e) }));
     return true;
   });

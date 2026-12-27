@@ -76,7 +76,9 @@
   // in between is not clear enough to touch, so it is reported as still there.
   async function unsubscribe(runId) {
     const since = Number(sessionStorage.getItem(connectedAt(runId)));
-    if (!since) return { ok: true, undone: [] }; // never connected
+    if (!since) { // never connected; `untouched` also needs that nothing was sent with an earlier sign-in
+      return { ok: true, undone: [], untouched: !sessionStorage.getItem(`scdl:downloading:${runId}`) };
+    }
     const slug = location.pathname.split('/').filter(Boolean)[0];
     const owner = readGate()?.ownerPermalink?.toLowerCase();
     const made = (row) => new Date(row.createdAt).getTime();
@@ -144,6 +146,7 @@
     return true;
   });
   S.run(async (run) => {
+    await S.status('Reading the Influence Planner page');
     const gate = await S.waitFor(readGate, { message: 'Could not read the Influence Planner gate' });
     if (gate.active === false) throw S.stop('The artist has closed this download');
     // The button spins until the site has said what is still missing.
@@ -158,10 +161,12 @@
 
     if (commentBox()) {
       await S.expect(run, [{ platform: 'soundcloud', kind: 'comment', ...trackLink(gate, run) }]);
+      await S.status('Sending the comment');
       S.setValue(commentBox(), run.settings.comment);
       return getFile(run, await S.waitFor(() => !send()?.disabled && send(), { message: 'Influence Planner did not accept the comment' }));
     }
 
+    await S.status('Checking what is already on your account');
     await S.expect(run, connectItems(gate, run));
     if (gate.emailRequired && run.settings.email) S.setValue(emailBox(), run.settings.email);
     // The sign-in is a full-page trip; this script starts again on the way back.
@@ -178,6 +183,7 @@
     if (again) return S.needsUser('The sign-in did not unlock the download. Finish the steps on the page', never);
     if (gate.emailRequired && !run.settings.email) return S.needsUser('Enter your email and press Connect', never);
     sessionStorage.setItem(tried, '1');
+    await S.status('Signing in with SoundCloud');
     S.click(connect());
     await S.sleep(20000);
     await S.needsUser('Finish the SoundCloud sign-in on the page', never);

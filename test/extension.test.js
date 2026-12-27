@@ -353,3 +353,19 @@ test('Influence Planner Superfan: an unsubscribe that does not take is listed, n
   assert.deepEqual(r.leftovers.map((l) => l.url), ['https://influenceplanner.com/superfan/artists']);
   untouched();
 });
+
+test('Influence Planner Superfan: cancelled before connecting, there is nothing to list', async () => {
+  await setting({ email: '' }); // so it stops and asks
+  const url = iplnTrack('superfan-cancelled', { superfanRequired: true });
+  await chrome.click(url);
+  const { id } = await chrome.until(url, (r) => r.state === 'needs_you' || ended(r));
+  const popup = await chrome.ctx.newPage();
+  await popup.goto(`${(await chrome.worker()).url().split('/src/')[0]}/src/ui/popup.html`);
+  await popup.evaluate((runId) => chrome.runtime.sendMessage({ type: 'run:cancel', runId }), id);
+  const r = await chrome.until(url, ended);
+  await popup.close();
+  await setting({ email: 'a@example.com' });
+  assert.equal(r.detail, 'Cancelled');
+  assert.match(r.why, /Enter your email/);
+  assert.deepEqual(r.leftovers, []);
+});

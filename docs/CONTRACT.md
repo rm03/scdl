@@ -57,7 +57,7 @@ Gate content script -> background
 
 Background -> gate content script
 - `{type:'gate:undo', runId}` once the run is over, before its tab closes; only if a `gate` item was declared.
-  -> `{ok, undone:[label]}`; `ok` = nothing from this run is left there
+  -> `{ok, undone:[label], untouched?}`; `ok` = nothing from this run is left there, `untouched` = the gate never got access at all
 
 ## `src/lib/spotify.js`
 ```js
