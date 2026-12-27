@@ -10,12 +10,13 @@ export function unwrap(url) {
   } catch { return null; }
 }
 
+// `links`: the only addresses a gate is reached at, where that isn't simply the site itself.
 export function matchHost(url, hosts) {
   try {
     const u = new URL(url);
     if (!/^https?:$/.test(u.protocol)) return null;
     const h = strip(u.hostname);
-    return Object.keys(hosts).find((k) => h === k || h.endsWith(`.${k}`)) ?? null;
+    return Object.keys(hosts).find((k) => (hosts[k].links ?? [k]).some((l) => h === l || h.endsWith(`.${l}`))) ?? null;
   } catch { return null; }
 }
 
@@ -32,7 +33,7 @@ export function routeTrack(track, hosts) {
 }
 
 const AUDIO = /\.(mp3|wav|aiff?|flac|m4a|ogg|zip|rar)$/i;
-const hostOf = (u) => { try { return strip(new URL(u).hostname); } catch { return ''; } };
+const hostOf = (u) => { try { return strip(new URL(u.replace(/^blob:/, '')).hostname); } catch { return ''; } };
 
 // Is this browser download the file the current gate just released?
 export function isGateDownload(item, gateHost, sinceMs) {

@@ -9,11 +9,12 @@ const hosts = read('src/gates/hosts.json');
 const has = (p) => existsSync(new URL(`../extension/${p}`, import.meta.url));
 
 test('every supported gate is wired into the manifest', () => {
-  for (const [host, { script, fast }] of Object.entries(hosts)) {
-    const cs = manifest.content_scripts.find((c) => c.matches.includes(`https://${host}/*`));
+  for (const [host, { script, fast, links }] of Object.entries(hosts)) {
+    const at = links?.at(-1) ?? host; // where the gate page itself is
+    const cs = manifest.content_scripts.find((c) => c.matches.includes(`https://${at}/*`));
     assert.ok(cs?.js.includes(script), `${host} content script`);
     assert.equal(cs.js[0], 'src/gates/common.js');
-    assert.ok(manifest.host_permissions.some((p) => p === `https://${host}/*` || p === `https://*.${host}/*`), `${host} permission`);
+    assert.ok(manifest.host_permissions.some((p) => p === `https://${at}/*` || p === `https://*.${host}/*`), `${host} permission`);
     assert.equal(!!fast, host in grabbers, `${host} fast path`);
   }
 });

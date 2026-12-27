@@ -31,6 +31,7 @@
     "https://www.timbrgate.com/*",
     "https://fangate.eu/*",
     "https://www.fangate.eu/*",
+    "https://gate.influenceplanner.com/*",
     "https://api.spotify.com/*",
     "https://accounts.spotify.com/*"
   ],
@@ -147,6 +148,16 @@
       "js": [
         "src/gates/common.js",
         "src/gates/others.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://gate.influenceplanner.com/*"
+      ],
+      "js": [
+        "src/gates/common.js",
+        "src/gates/influenceplanner.js"
       ],
       "run_at": "document_idle"
     }

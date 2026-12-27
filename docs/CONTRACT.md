@@ -40,18 +40,24 @@ UI -> background
 UI follows progress through `chrome.storage.onChanged` on `runs`.
 
 Gate content script -> background
-- `{type:'gate:hello'}` -> `{run:null}` or `{run:{id, title, settings:{email,name,comment}}}`. **Do nothing at all when run is null** (user is browsing normally).
+- `{type:'gate:hello'}` -> `{run:null}` or `{run:{id, trackId, title, settings:{email,name,comment,cleanup}}}`. **Do nothing at all when run is null** (user is browsing normally).
 - `{type:'gate:status', detail}` progress
 - `{type:'gate:expect', items:[...]}` declare what the gate may do BEFORE it does it. Resolves after the "before" snapshot is stored; await it.
   Items: `{platform:'soundcloud',kind:'follow',url}`, `{platform:'soundcloud',kind:'like'|'repost'|'comment',url}` (the track the gate acts on),
-  `{platform:'spotify',kind:'artist'|'playlist'|'track'|'album'|'user',id,label}`, `{platform:'other',label,url}` (cannot be undone by us; listed to the user)
+  `{platform:'spotify',kind:'artist'|'playlist'|'track'|'album'|'user',id,label}`, `{platform:'other',label,url}` (cannot be undone by us; listed to the user),
+  `{platform:'gate',label,url}` (only the gate's own page can undo it; listed to the user unless `gate:undo` says it is gone)
 - `{type:'gate:popups', allow:true|false, autoClose?:true}` allow popups on the gate host while an OAuth popup is needed. Await before clicking.
 - `{type:'gate:perform', kind:'repost'|'like', url}` -> `{ok}` background does it on SoundCloud through the user's own session (Droploud manual repost)
 - `{type:'gate:needsYou', reason}` user must act (captcha, consent, missing email); background focuses the tab. Send `gate:status` when resumed.
+- `{type:'gate:show'}` brings the gate tab forward, for a page that won't finish drawing in the background
 - `{type:'gate:downloading'}` immediately before clicking the final download control
 - `{type:'gate:file', url}` the released file; the background downloads it
 - `{type:'gate:sleep', ms}` waits in the background, because Chrome slows timers in background tabs
 - `{type:'gate:fail', reason, tell?}`; without `tell` the user sees a generic message
+
+Background -> gate content script
+- `{type:'gate:undo', runId}` once the run is over, before its tab closes; only if a `gate` item was declared.
+  -> `{ok, undone:[label]}`; `ok` = nothing from this run is left there
 
 ## `src/lib/spotify.js`
 ```js

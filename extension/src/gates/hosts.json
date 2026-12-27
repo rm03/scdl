@@ -4,5 +4,6 @@
   "stillhype.io": {"script": "src/gates/stillhype.js", "name": "StillHype"},
   "pumpyoursound.com": {"script": "src/gates/pumpyoursound.js", "name": "PumpYourSound"},
   "timbrgate.com": {"script": "src/gates/others.js", "name": "TimbrGate"},
-  "fangate.eu": {"script": "src/gates/others.js", "name": "Fangate.eu"}
+  "fangate.eu": {"script": "src/gates/others.js", "name": "Fangate.eu"},
+  "influenceplanner.com": {"script": "src/gates/influenceplanner.js", "name": "Influence Planner", "links": ["ipln.io", "gate.influenceplanner.com"]}
 }

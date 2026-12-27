@@ -1,0 +1,56 @@
+<!doctype html><title>trimmed Influence Planner gate, observed 2026-12-27</title>
+<div class="app"></div>
+<script>
+  // __cfg: gate (overrides), status ('LOCKED' | 'COMMENT_REQUIRED' | 'UNLOCKED'), remaining, toast; __on: hooks
+  const cfg = window.__cfg || {};
+  const on = { connect: (d) => window.__log.push({ type: 'connect', ...d }), download: (c) => window.__log.push({ type: 'download', comment: c }), ...window.__on };
+  const gate = { id: 522, ownerPermalink: 'edits', trackUrn: 'soundcloud:tracks:88', trackTitle: 'a {curly} title', active: true,
+    superfanRequired: false, emailRequired: true, commentRequired: true, additionalAccounts: null, ...cfg.gate };
+  const flight = document.createElement('script');
+  flight.type = 'text/plain';
+  flight.textContent = `self.__next_f.push(${JSON.stringify([1, `1c:["$","$L1c",null,{"gate":${JSON.stringify(gate)}}]\n`])})`;
+  document.body.append(flight);
+
+  let state = 'LOCKED'; let loading = true; let email = ''; let comment = '';
+  const spin = '<svg class="lucide animate-spin"></svg>';
+  let themed = false; // a new theme makes the real page draw, unless this test says otherwise
+  window.addEventListener('storage', (e) => { if (e.key === 'theme' && cfg.draft === 'theme') themed = true; });
+  function draw() {
+    if (cfg.draft && document.hidden && !themed) return setTimeout(draw, 100); // see the draft below
+    const add = state === 'ADD_COMMENT';
+    const off = state === 'IN_PROGRESS' || add || cfg.remaining === 0;
+    document.querySelector('.app').innerHTML = `<form>
+      ${gate.emailRequired && !add ? '<input id="input-superfan-email" type="email" placeholder="Enter your email address">' : ''}
+      ${add ? '<input id="input-superfan-email" type="text" placeholder="Leave a comment"><button type="submit"><span> Download </span></button>'
+        : '<button type="submit"><span>Connect with SoundCloud</span></button>'}</form>
+      <div><button type="button" class="main" ${off ? 'disabled' : ''}><span> Download </span>
+        <svg class="lucide ${state === 'UNLOCKED' ? 'lucide-download' : 'lucide-lock'}"></svg></button>${loading ? `<span>${spin}</span>` : ''}</div>`;
+    const input = document.querySelector('form input');
+    if (input) input.oninput = () => { if (add) comment = input.value; else email = input.value; };
+    document.querySelector('form').onsubmit = (e) => {
+      e.preventDefault();
+      if (add) { if (comment) download(); return; }
+      if (!gate.emailRequired || email) on.connect({ email });
+    };
+    document.querySelector('.main').onclick = () => {
+      if (loading) return;
+      if (state === 'LOCKED') state = 'IN_PROGRESS';
+      else if (state === 'COMMENT_REQUIRED') state = 'ADD_COMMENT';
+      else return download();
+      draw();
+    };
+  }
+  async function download() {
+    loading = true; draw();
+    await on.download(comment);
+    if (cfg.toast) document.body.insertAdjacentHTML('beforeend', `<li data-sonner-toast>${cfg.toast}</li>`);
+    loading = false; draw();
+  }
+  if (cfg.draft) { // what a background tab is left with until it is shown
+    document.body.insertAdjacentHTML('beforeend', `<div hidden><button type="button"><span> Download </span><svg class="lucide lucide-lock"></svg></button><span>${spin}</span></div>`);
+  }
+  draw();
+  // The real page empties itself once while it starts up.
+  setTimeout(() => { document.querySelector('.app').innerHTML = ''; setTimeout(draw, 100); }, 100);
+  Promise.resolve(on.status?.()).then((s) => setTimeout(() => { state = s || cfg.status || 'LOCKED'; loading = false; draw(); }, 300));
+</script>

@@ -89,6 +89,87 @@ test('PumpYourSound: declares, connects, comments with the set text, downloads',
   await g.context.close();
 });
 
+const ipln = (cfg, options = {}) => open('https://gate.influenceplanner.com/x', 'influenceplanner.js', 'influenceplanner', { cfg, ...options });
+
+test('Influence Planner: declares what connecting does, then connects', async () => {
+  const g = await ipln({});
+  const log = await g.until('connect');
+  const url = 'https://api.soundcloud.com/tracks/88';
+  assert.deepEqual(of(log, 'gate:expect')[0].items, [
+    { platform: 'soundcloud', kind: 'follow', url: 'https://soundcloud.com/edits' },
+    { platform: 'soundcloud', kind: 'like', url },
+    { platform: 'soundcloud', kind: 'repost', url },
+    { platform: 'soundcloud', kind: 'comment', url },
+  ]);
+  before_(log, 'gate:expect', 'connect');
+  assert.equal(of(log, 'connect')[0].email, 'a@example.com');
+  await g.context.close();
+});
+
+test('Influence Planner: a Superfan gate connects by itself when it will be cleaned up', async () => {
+  const g = await ipln({ gate: { superfanRequired: true } }, { settings: { cleanup: true } });
+  const log = await g.until('connect');
+  before_(log, 'gate:expect', 'connect');
+  assert.equal(of(log, 'gate:needsYou').length, 0);
+  await g.context.close();
+});
+
+test('Influence Planner: with cleanup off, becoming a Superfan is left to the user', async () => {
+  const g = await ipln({ gate: { superfanRequired: true } }, { settings: { cleanup: false } });
+  await g.until('gate:needsYou');
+  await g.page.waitForTimeout(1500);
+  const log = await g.log();
+  assert.equal(of(log, 'connect').length, 0, 'never pressed for them');
+  assert.match(of(log, 'gate:needsYou')[0].reason, /Superfan.*reposted/);
+  assert.ok(of(log, 'gate:expect')[0].items.some((i) => i.platform === 'gate' && /Superfan/.test(i.label)));
+  await g.page.click('button[type=submit]');
+  assert.equal(of(await g.log(), 'connect')[0].email, 'a@example.com', 'the email is filled in');
+  await g.context.close();
+});
+
+const hiddenIpln = (draft) => openGate(browser, { url: 'https://gate.influenceplanner.com/x', adapter: 'influenceplanner.js', cfg: { draft },
+  html: `<script>Object.defineProperty(document, 'hidden', { get: () => !window.__log.some((m) => m.type === 'gate:show') });</script>${fixture('./influenceplanner-page.html')}` });
+
+test('Influence Planner: a page left half drawn in the background is finished there', async () => {
+  const g = await hiddenIpln('theme');
+  const log = await g.until('connect');
+  assert.equal(of(log, 'gate:show').length + of(log, 'gate:fail').length, 0);
+  await g.context.close();
+});
+
+test('Influence Planner: if that does not help, the tab is brought forward', async () => {
+  const g = await hiddenIpln('stuck');
+  const log = await g.until('connect');
+  before_(log, 'gate:show', 'gate:expect');
+  assert.equal(of(log, 'gate:fail').length, 0);
+  await g.context.close();
+});
+
+test('Influence Planner: comments, then downloads', async () => {
+  const g = await ipln({ status: 'COMMENT_REQUIRED' });
+  const log = await g.until('download');
+  assert.deepEqual(of(log, 'gate:expect')[0].items.map((i) => i.kind), ['comment']);
+  assert.equal(of(log, 'download')[0].comment, '🔥🔥');
+  before_(log, 'gate:expect', 'download');
+  before_(log, 'gate:downloading', 'download');
+  await g.context.close();
+});
+
+test('Influence Planner: an unlocked gate just downloads, a refusal is passed on', async () => {
+  const g = await ipln({ status: 'UNLOCKED', toast: 'Too many download attempts. Try again later.' });
+  const log = await g.until('gate:fail');
+  assert.equal(of(log, 'gate:expect').length, 0);
+  before_(log, 'gate:downloading', 'download');
+  assert.deepEqual([of(log, 'gate:fail')[0].reason, of(log, 'gate:fail')[0].tell], ['Too many download attempts. Try again later.', true]);
+  await g.context.close();
+});
+
+test('Influence Planner: a file kept elsewhere calls the user over', async () => {
+  const g = await ipln({ status: 'UNLOCKED', toast: 'Your download is ready <button>Open</button>' });
+  assert.match(of(await g.until('gate:needsYou'), 'gate:needsYou')[0].reason, /another site/);
+  await g.context.close();
+});
+
 test('hosts.json points only at files that exist', () => {
   const root = new URL('../extension/', import.meta.url);
   const hosts = JSON.parse(readFileSync(new URL('src/gates/hosts.json', root)));

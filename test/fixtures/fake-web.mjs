@@ -115,7 +115,7 @@ export async function startWeb() {
         { 'set-cookie': web.signedIn ? 'oauth_token=fake; Path=/; Secure; Max-Age=9999' : 'oauth_token=; Max-Age=0; Path=/; Secure' });
     }
     if (host === 'secure.soundcloud.com') {
-      return html(`<button id="submit_approval" onclick="location.href='https://api.droploud.com/callback'">Allow</button>`);
+      return html(`<button id="submit_approval" onclick="location.href=new URLSearchParams(location.search).get('redirect_uri')">Allow</button>`);
     }
     if (host === 'api.droploud.com' && url.pathname !== '/callback') {
       const own = { 'access-control-allow-origin': 'https://droploud.com', 'access-control-allow-credentials': 'true', 'access-control-allow-headers': 'content-type' };
@@ -159,7 +159,8 @@ export async function startChrome(web, { settings = {} } = {}) {
   const launch = () => chromium.launchPersistentContext(dir, {
     channel: 'chromium', headless: true, acceptDownloads: true, ignoreHTTPSErrors: true,
     ignoreDefaultArgs: ['--disable-popup-blocking'], // the real blocker, so the extension has to lift it itself
-    args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, `--host-resolver-rules=MAP * 127.0.0.1:${web.port}`, '--ignore-certificate-errors'],
+    args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, `--host-resolver-rules=MAP * 127.0.0.1:${web.port}`, '--ignore-certificate-errors',
+      '--no-proxy-server'], // a proxy from the environment would be asked for the made-up hosts
   });
   let ctx = await launch();
   const worker = async () => ctx.serviceWorkers().findLast((w) => w.url().includes('background')) ?? ctx.waitForEvent('serviceworker', { timeout: 15000 });

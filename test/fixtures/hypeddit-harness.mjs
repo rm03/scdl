@@ -18,7 +18,9 @@ export async function openGate(browser, { url, html, adapter, settings = {}, cfg
     window.open = () => null; // what a content-script click gets from the popup blocker
     window.chrome = {
       runtime: {
+        onMessage: { addListener: () => {} },
         sendMessage: async (msg) => {
+          if (msg.type === 'gate:sleep') return void await new Promise((r) => setTimeout(r, msg.ms));
           window.__log.push(msg);
           if (msg.type === 'gate:popups') window.__popups = msg.allow;
           if (msg.type === 'gate:hello') {

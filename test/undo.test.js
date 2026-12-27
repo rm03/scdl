@@ -72,6 +72,9 @@ test('routing', () => {
   assert.equal(routeTrack({ purchase_url: 'https://nothypeddit.com/x' }, hosts).kind, 'link');
   assert.equal(routeTrack({ purchase_url: 'javascript:alert(1)' }, hosts).kind, 'none');
   assert.equal(routeTrack({}, hosts).kind, 'none');
+  const links = { 'influenceplanner.com': { links: ['ipln.io', 'gate.influenceplanner.com'] } };
+  assert.equal(routeTrack({ purchase_url: 'https://ipln.io/x' }, links).host, 'influenceplanner.com');
+  assert.equal(routeTrack({ purchase_url: 'https://influenceplanner.com/pricing' }, links).kind, 'link', 'not a gate');
 });
 
 test('download matching', () => {

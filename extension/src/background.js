@@ -202,7 +202,9 @@ async function finishRun(id, error = null) {
   await patchPriv(id, { error });
   if (error === 'Cancelled' && priv.downloadId != null) chrome.downloads.cancel(priv.downloadId).catch(() => {});
   // A gate left open after a failure could still act on the account with nothing left to undo it.
-  if (priv.tabId && (s.closeTab || error)) chrome.tabs.remove(priv.tabId).catch(() => {});
+  const close = () => { if (priv.tabId && (s.closeTab || error)) chrome.tabs.remove(priv.tabId).catch(() => {}); };
+  const inPage = s.cleanup && (priv.expect ?? []).some((i) => i.platform === 'gate');
+  if (!inPage) close();
   const undoable = (priv.expect ?? []).length > 0;
   if (!undoable || !s.cleanup) {
     await patchRun(id, {
@@ -217,6 +219,12 @@ async function finishRun(id, error = null) {
   // The file is there, so the UI already calls this run downloaded (or failed); the cleanup needs nothing from the user.
   await patchRun(id, { state: 'cleaning', detail: error ?? 'Downloaded', failed: !!error });
   await chrome.alarms.clear(`timeout:${id}`);
+  if (inPage) {
+    // Some sites only take this from their own page, so it has to happen before the tab goes.
+    const asked = priv.tabId ? inTime(ask(priv.tabId, { type: 'gate:undo', runId: id }), 15_000) : Promise.reject(new Error('no tab'));
+    await patchPriv(id, { gateUndo: await asked.catch(() => null) });
+    close();
+  }
   const wait = SETTLE_MS - (Date.now() - (priv.downloadingAt ?? Date.now()));
   setTimeout(() => sweep(id, 1), Math.max(500, wait));
 }
@@ -268,7 +276,8 @@ async function sweep(id, n) {
         leftovers.push(...sp.map((i) => ({ label: describe(i), url: linkFor(i, run), retry: true })));
       }
     }
-    leftovers.push(...expect.filter((i) => i.platform === 'other').map((i) => ({ label: i.label, url: i.url })));
+    undone.push(...(priv.gateUndo?.undone ?? []));
+    leftovers.push(...expect.filter((i) => i.platform === 'other' || (i.platform === 'gate' && !priv.gateUndo?.ok)).map((i) => ({ label: i.label, url: i.url })));
     leftovers = leftovers.filter((l, i) => leftovers.findIndex((m) => m.label === l.label && m.url === l.url) === i);
     await patchPriv(id, { removed, retry, spotifyRetry });
     if (n === 1) await chrome.alarms.create(`sweep2:${id}`, { delayInMinutes: SECOND_SWEEP_MIN });
@@ -336,7 +345,7 @@ async function onGate(msg, tab) {
   if (msg.type === 'gate:hello') {
     if (!mine || priv.downloadingAt) return { run: null };
     const s = await settings();
-    return { run: { id: run.id, title: run.title, settings: { email: s.email, name: s.name, comment: priv.comment } } };
+    return { run: { id: run.id, trackId: run.trackId, title: run.title, settings: { email: s.email, name: s.name, comment: priv.comment, cleanup: s.cleanup } } };
   }
   if (!mine) return { ok: false };
   await touch(run.id);
@@ -381,6 +390,9 @@ async function onGate(msg, tab) {
       await patchRun(run.id, { state: 'needs_you', detail: `Allow ${run.gateHost} on SoundCloud to continue` });
       await focusTab(tab.id);
       return { approve: false };
+    case 'gate:show':
+      await focusTab(tab.id);
+      return { ok: true };
     case 'gate:needsYou':
       await patchRun(run.id, { state: 'needs_you', detail: msg.reason });
       await focusTab(tab.id);

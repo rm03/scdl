@@ -254,3 +254,102 @@ test('with no email set, a gate that insists on one calls you over', async () =>
   assert.equal((await chrome.until(url, ended)).state, 'done');
   await setting({ email: 'a@example.com' });
 });
+
+// Influence Planner's site: signing in acts on the account, the comment goes up with the download, the file is a blob.
+function influencePlanner(trackId, gate, fans = []) {
+  web.fans = fans;
+  let status = 'LOCKED';
+  const to = (location) => ({ status: 302, headers: { location } });
+  const act = () => { web.account.follows.add(21); web.account.likes.add(trackId); web.account.reposts.add(trackId); status = 'COMMENT_REQUIRED'; };
+  const page = `<script>window.__cfg=${JSON.stringify({ gate: { trackUrn: `soundcloud:tracks:${trackId}`, ...gate } })};
+    window.__on = {
+      status: () => fetch('/status').then((r) => r.text()),
+      connect: () => { location.href = 'https://secure.soundcloud.com/authorize?redirect_uri=' + encodeURIComponent('https://api.influenceplanner.com/auth/soundcloud/callback'); },
+      download: async (comment) => {
+        const blob = await (await fetch('/file', { method: 'POST', body: comment })).blob();
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Song.mp3'; a.click();
+      },
+    };</script>${readFileSync(new URL('./fixtures/influenceplanner-page.html', import.meta.url), 'utf8')}`;
+  web.pages = {
+    'ipln.io': (url) => to(`https://gate.influenceplanner.com${url.pathname}`),
+    'api.influenceplanner.com': (url, req) => {
+      if (url.pathname.startsWith('/superfan/v1/me/artists')) {
+        if (req.headers.origin && req.headers.origin !== 'https://gate.influenceplanner.com') return { status: 403 }; // like the real one
+        const headers = { 'access-control-allow-origin': 'https://gate.influenceplanner.com', 'access-control-allow-credentials': 'true', 'access-control-allow-methods': 'GET,DELETE' };
+        if (req.method === 'DELETE' && !web.fansStuck) web.fans = web.fans.filter((f) => f.artistUserId !== url.pathname.split('/').at(-1));
+        return { type: 'application/json', headers, body: JSON.stringify({ first: true, last: true, results: web.fans.length ? web.fans : null, size: web.fans.length, totalElements: web.fans.length, totalPages: web.fans.length ? 1 : 0 }) }; // null when empty, like the real one
+      }
+      act();
+      if (gate?.superfanRequired && !web.fans.some((f) => f.permalink === 'edits')) web.fans.push(fan('1', 'edits', Date.now()));
+      return to('https://gate.influenceplanner.com/x');
+    },
+    'gate.influenceplanner.com': (url, req, body) => {
+      if (url.pathname === '/status') return { type: 'text/plain', body: status };
+      if (url.pathname !== '/file') return { body: page };
+      web.account.comments.unshift({ id: 900, body, track_id: trackId });
+      return { type: 'application/octet-stream', body: 'x'.repeat(5000) };
+    },
+  };
+}
+const fan = (artistUserId, permalink, createdAt, subscribedVia = 'x') => ({ artistUserId, permalink, username: permalink, createdAt, subscribedVia });
+const iplnTrack = (slug, gate, fans) => {
+  const url = web.track(slug, { purchase_url: 'https://ipln.io/x' });
+  influencePlanner(web.tracks[url].id, gate, fans);
+  web.fansStuck = false;
+  return url;
+};
+
+test('Influence Planner through its short link: sign-in, comment, blob download, cleanup', async () => {
+  const url = iplnTrack('ipln');
+  await chrome.click(url);
+  const r = await chrome.until(url, ended);
+  assert.equal(r.state, 'done', r.detail);
+  assert.equal(r.undone.length, 4, JSON.stringify(r));
+  assert.deepEqual(r.leftovers, []);
+  untouched();
+  assert.equal(web.account.likes.size, 0);
+});
+
+const finished = async (url) => {
+  const r = await chrome.until(url, ended);
+  assert.equal(r.state, 'done', r.detail);
+  return r;
+};
+const YEAR = 365 * 86_400_000;
+
+test('Influence Planner Superfan gate: one click, then it is unsubscribed', async () => {
+  const url = iplnTrack('superfan', { superfanRequired: true }, [fan('2', 'two', Date.now() - YEAR), fan('3', 'other', Date.now(), 'another-gate')]);
+  await chrome.click(url);
+  const r = await finished(url);
+  untouched();
+  assert.deepEqual(web.fans.map((f) => f.permalink), ['two', 'other'], 'only what this gate added');
+  assert.ok(r.undone.includes('Unsubscribed as a Superfan of edits'), JSON.stringify(r));
+  assert.deepEqual(r.leftovers, []);
+  assert.equal(chrome.ctx.pages().filter((p) => /influenceplanner/.test(p.url())).length, 0, 'its tab is closed');
+});
+
+test('Influence Planner Superfan: the only subscription there is leaves an empty list, and nothing to list', async () => {
+  const url = iplnTrack('superfan-only', { superfanRequired: true });
+  await chrome.click(url);
+  const r = await finished(url);
+  assert.deepEqual(web.fans, []);
+  assert.ok(r.undone.includes('Unsubscribed as a Superfan of edits'), JSON.stringify(r));
+  assert.deepEqual(r.leftovers, []);
+});
+
+test('Influence Planner Superfan: one you already were stays', async () => {
+  const url = iplnTrack('superfan-old', { superfanRequired: true }, [fan('1', 'edits', Date.now() - YEAR)]);
+  await chrome.click(url);
+  const r = await finished(url);
+  assert.equal(web.fans.length, 1);
+  assert.deepEqual(r.leftovers, []);
+});
+
+test('Influence Planner Superfan: an unsubscribe that does not take is listed, not hidden', async () => {
+  const url = iplnTrack('superfan-stuck', { superfanRequired: true });
+  web.fansStuck = true;
+  await chrome.click(url);
+  const r = await finished(url);
+  assert.deepEqual(r.leftovers.map((l) => l.url), ['https://influenceplanner.com/superfan/artists']);
+  untouched();
+});
